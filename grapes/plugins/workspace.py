@@ -5,7 +5,7 @@ from os.path import dirname, join
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from grapes.approval import Approval, Approver
+from grapes.plugins.approval import Approval, Approver
 
 if TYPE_CHECKING:
     from ..context import Context, Plugin

@@ -1,6 +1,6 @@
 import pytest
 
-from grapes.approval import Approval
+from grapes.plugins.approval import Approval
 from grapes.plugins.workspace import workspace_plugin
 
 
