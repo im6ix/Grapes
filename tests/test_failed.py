@@ -1,8 +1,23 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 
 from grapes.context import Tool
 from grapes.fiber import FiberState
-from grapes.plugins import greeter_plugin
+
+if TYPE_CHECKING:
+    from grapes.context import Context
+
+
+def greet_plugin(ctx: Context) -> None:
+    ctx.register_tool(
+        "greet",
+        lambda: "hello",
+        description="greet",
+        parameters={"type": "object", "properties": {}},
+    )
 
 
 def make_tool(name: str) -> Tool:
@@ -30,7 +45,7 @@ async def test_plugin_load_drains_effects(h, ctx):
     assert "half" not in h.tools
     assert h.registry.fibers[0].state is FiberState.FAILED
 
-    await ctx.mount(greeter_plugin)
+    await ctx.mount(greet_plugin)
     assert "greet" in h.tools
 
     await ctx.revert_all()

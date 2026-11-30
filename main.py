@@ -9,7 +9,6 @@ from grapes.agent.chat import Chat
 from grapes.agent.llm import llm_plugin
 from grapes.agent.model import current_model, list_models, model_plugin, set_model
 from grapes.agent.session import Session, SessionStore, default_sessions_dir
-from grapes.plugins import calculator_plugin
 from grapes.plugins.approval import make_approver
 from grapes.plugins.shell import shell_plugin
 from grapes.plugins.skills import session_prompt, skill_plugin
@@ -19,7 +18,6 @@ from grapes.plugins.workspace import workspace_plugin
 async def main() -> None:
     h = Harness()
     ctx = h.create_context()
-    await ctx.mount(calculator_plugin)
     await ctx.mount(workspace_plugin(Path.cwd(), make_approver()))
     await ctx.mount(shell_plugin(Path.cwd()))
     skill_dirs = [Path.cwd() / ".agents/skills", Path.home() / ".agents/skills"]
