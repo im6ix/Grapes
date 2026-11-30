@@ -60,8 +60,8 @@ class Context:
         self.effect(setup, teardown)
         self.logger.info(f"registered tool: {name}")
 
-    async def call_tool(self, name: str, *args: object, **kwargs: object) -> object:
-        result = self._harness.tools[name].func(*args, **kwargs)
+    async def call_tool(self, tool: str, *args: object, **kwargs: object) -> object:
+        result = self._harness.tools[tool].func(*args, **kwargs)
         if inspect.isawaitable(result):
             return await result
 
