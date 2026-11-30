@@ -78,7 +78,11 @@ store). The tests need neither.
       2000 lines or 50KB, an optional timeout kills the process group, and the
       exit code is always the last line. This is also how files get created, so
       there is no separate `write_file`.
-- [ ] Skills: discover `SKILL.md` files and let the model load them on demand.
+- [x] Skills: the ecosystem `SKILL.md` format, from the project `.agents/skills/`
+      and `~/.agents/skills/` (project shadows user). Each session starts with one
+      system message: the workspace `AGENTS.md` in full, plus one catalog line per
+      skill. A `skill` tool loads a body from disk at call time, with
+      did-you-mean suggestions on a miss.
 - [ ] Compaction: summarize older history so long sessions keep working.
 - [ ] Component loader: configuration reconciliation and hot module replacement.
 
@@ -87,16 +91,18 @@ store). The tests need neither.
 ```python
 import asyncio
 
+from pathlib import Path
+
 from grapes import Harness
-from grapes.plugins import calculator_plugin
+from grapes.plugins.shell import shell_plugin
 
 
 async def main() -> None:
     h = Harness()
     ctx = h.create_context()
 
-    dispose = await ctx.mount(calculator_plugin)  # mount the plugin
-    print(h.tools["add"].func(3, 5))  # 8
+    dispose = await ctx.mount(shell_plugin(Path.cwd()))  # mount the plugin
+    print(h.tools["run_shell"].func(command="echo hi"))  # hi ... [exit code 0]
 
     await dispose()  # unload just this plugin
     print(h.tools)  # {}
@@ -182,7 +188,7 @@ grapes/
     llm.py        # Llm service + llm_plugin adapter registration
     chat.py       # Chat: transcript + turn persistence
     session.py    # SessionStore + Session: append-only JSONL transcripts
-  plugins/        # calculator, file_search, greeter, workspace, shell
+  plugins/        # workspace, shell, skills, approval
 tests/            # one test file per concern
 docs/             # the reference paper
 main.py           # scratch entry point
