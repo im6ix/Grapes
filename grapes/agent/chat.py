@@ -10,10 +10,16 @@ from .loop import run_agent
 
 
 class Chat:
-    def __init__(self, ctx: Context, session: Session) -> None:
+    def __init__(
+        self, ctx: Context, session: Session, system: str | None = None
+    ) -> None:
         self.ctx: Context = ctx
         self.session: Session = session
         self.messages = session.messages()
+        if system and not self.messages:
+            entry = {"role": "system", "content": system}
+            self.messages.append(entry)
+            self.session.append("message", entry)
 
     async def ask(self, message: str) -> str:
         before = len(self.messages)

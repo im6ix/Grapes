@@ -33,6 +33,30 @@ async def test_chat_persists_and_replays_a_turn(tmp_path, ctx, mount_llm):
     assert final.entries[2]["parent_id"] == "e2"
 
 
+async def test_chat_adds_the_system_message_once(tmp_path, ctx, mount_llm):
+    store = SessionStore(tmp_path)
+    session = store.create()
+
+    async def fake_model(messages, tools):
+        return {"type": "answer", "content": "ok"}
+
+    await mount_llm(ctx, fake_model)
+
+    chat = Chat(ctx, session, system="you are in the grapes repo")
+    assert chat.messages[0] == {
+        "role": "system",
+        "content": "you are in the grapes repo",
+    }
+
+    assert await chat.ask("hi") == "ok"
+
+    reopened = store.open(session.id)
+    assert reopened.messages()[0]["role"] == "system"
+
+    resumed = Chat(ctx, reopened, system="you are in the grapes repo")
+    assert [m["role"] for m in resumed.messages].count("system") == 1
+
+
 async def test_chat_persists_a_tool_turn(tmp_path, ctx, mount_llm, two_ints):
     store = SessionStore(tmp_path)
     session = store.create()
